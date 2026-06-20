@@ -17,48 +17,64 @@ import lombok.RequiredArgsConstructor;
 @Service
 @RequiredArgsConstructor
 public class MatchService {
-
     private final MatchRepository matchRepository;
 
-    // Получить все матчи
     public List<Match> getAllMatches() {
         return matchRepository.findAll();
     }
 
-    // Сохранить новый матч
     public Match saveMatch(Match match) {
-        // Здесь позже можно добавить валидацию (например, счет не может быть отрицательным)
+        if (match == null) {
+            throw new IllegalArgumentException("Данные матча не могут быть пустыми.");
+        }
+
+        if (match.getHomeTeam() == null || match.getHomeTeam().trim().isEmpty()) {
+            throw new IllegalArgumentException("Название команды хозяев не может быть пустым.");
+        }
+        if (match.getAwayTeam() == null || match.getAwayTeam().trim().isEmpty()) {
+            throw new IllegalArgumentException("Название команды гостей не может быть пустым.");
+        }
+
+        if (match.getHomeTeam().trim().equalsIgnoreCase(match.getAwayTeam().trim())) {
+            throw new IllegalArgumentException("Команда не может играть сама с собой.");
+        }
+
+        if (match.getHomeScore() == null || match.getHomeScore() < 0) {
+            throw new IllegalArgumentException("Счет команды хозяев не может быть отрицательным.");
+        }
+        if (match.getAwayScore() == null || match.getAwayScore() < 0) {
+            throw new IllegalArgumentException("Счет команды гостей не может быть отрицательным.");
+        }
+
+        if (match.getSeason() == null || match.getSeason().trim().isEmpty()) {
+            throw new IllegalArgumentException("У матча должен быть указан сезон.");
+        }
+        
         return matchRepository.save(match);
     }
     public List<TeamStats> getTournamentTable(LocalDate date) {
-    // 1. Берем матчи из БД до указанной даты
     List<Match> matches = matchRepository.findByMatchDateLessThanEqual(date);
-
-    // 2. Карта для аккумулирования статистики по названию команды
     Map<String, TeamStats> table = new HashMap<>();
 
     for (Match match : matches) {
-        // Если команды еще нет в карте — создаем пустую запись
         table.putIfAbsent(match.getHomeTeam(), new TeamStats(match.getHomeTeam(), 0, 0));
         table.putIfAbsent(match.getAwayTeam(), new TeamStats(match.getAwayTeam(), 0, 0));
 
         TeamStats homeStats = table.get(match.getHomeTeam());
         TeamStats awayStats = table.get(match.getAwayTeam());
 
-        // 3. Считаем очки по правилам футбола
         if (match.getHomeScore() > match.getAwayScore()) {
-            homeStats.addGame(3); // Победа хозяев
+            homeStats.addGame(3); //победа хозяев
             awayStats.addGame(0);
         } else if (match.getHomeScore() < match.getAwayScore()) {
             homeStats.addGame(0); 
-            awayStats.addGame(3); // Победа гостей
+            awayStats.addGame(3); //победа гостей
         } else {
-            homeStats.addGame(1); // Ничья
+            homeStats.addGame(1); //ничья
             awayStats.addGame(1);
         }
     }
-
-    // 4. Сортируем команды по очкам (descending) и возвращаем список
+    
     return table.values().stream()
             .sorted((t1, t2) -> Integer.compare(t2.getPoints(), t1.getPoints()))
             .collect(Collectors.toList());

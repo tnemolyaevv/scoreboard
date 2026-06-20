@@ -10,14 +10,25 @@ public class TeamStats {
     private int gamesPlayed;
     private int points;
 
-    // Пишем конструктор явно, чтобы обойти капризы процессора аннотаций
+    public String getTeamName(){
+        return teamName;
+    }
+
+    public int getGamesPlayed(){
+        return gamesPlayed;
+    }
+
+    public int getPoints(){
+        return gamesPlayed;
+    }
+
     public TeamStats(String teamName, int gamesPlayed, int points) {
         this.teamName = teamName;
         this.gamesPlayed = gamesPlayed;
         this.points = points;
     }
 
-    // Метод-помощник для быстрого добавления статистики
+    //для быстрого добавления статистики
     public void addGame(int pointsEarned) {
         this.gamesPlayed++;
         this.points += pointsEarned;

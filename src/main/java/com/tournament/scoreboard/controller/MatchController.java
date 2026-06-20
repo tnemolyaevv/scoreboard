@@ -21,7 +21,6 @@ import lombok.RequiredArgsConstructor;
 @RequestMapping("/api/matches")
 @RequiredArgsConstructor
 public class MatchController {
-
     private final MatchService matchService;
 
     // GET http://localhost:8080/api/matches

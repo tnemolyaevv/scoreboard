@@ -24,7 +24,7 @@ public class ConsoleInterface implements CommandLineRunner {
     public void run(String... args) throws Exception {
         Thread consoleThread = new Thread(() -> {
             Scanner scanner = new Scanner(System.in);
-            System.out.println("\n=== СИСТЕМА УПРАВЛЕНИЯ ТУРНИРНОЙ ТАБЛИЦЕЙ ===");
+            System.out.println("\nСИСТЕМА УПРАВЛЕНИЯ ТУРНИРНОЙ ТАБЛИЦЕЙ");
 
             while (true) {
                 System.out.println("\nДоступные действия:");
@@ -51,7 +51,7 @@ public class ConsoleInterface implements CommandLineRunner {
                         registerNewMatch(scanner);
                         break;
                     case "5":
-                        System.out.println("Консольный интерфейс отключен. Сервер продолжает работу на порту 8080...");
+                        System.out.println("Консольный интерфейс отключен. Сервер продолжает работу на порту 8080");
                         return;
                     default:
                         System.out.println("Ошибка: Неверный пункт меню. Попробуйте снова.");
@@ -68,7 +68,7 @@ public class ConsoleInterface implements CommandLineRunner {
             System.out.println("В базе данных пока нет записанных матчей.");
             return;
         }
-        System.out.println("\n--- ИСТОРИЯ ВСЕХ МАТЧЕЙ В БД ---");
+        System.out.println("\nИСТОРИЯ ВСЕХ МАТЧЕЙ В БД");
         for (Match m : matches) {
             System.out.printf("[%d] %s %d:%d %s | Сезон: %s | Дата: %s\n",
                     m.getId(), m.getHomeTeam(), m.getHomeScore(),
@@ -91,7 +91,7 @@ public class ConsoleInterface implements CommandLineRunner {
         try {
             Match match = new Match();
 
-            System.out.println("\n--- РЕГИСТРАЦИЯ РЕЗУЛЬТАТА МАТЧА ---");
+            System.out.println("\nРЕГИСТРАЦИЯ РЕЗУЛЬТАТА МАТЧА");
             System.out.print("Введите сезон (например, 2025/2026): ");
             match.setSeason(scanner.nextLine());
 
@@ -114,8 +114,7 @@ public class ConsoleInterface implements CommandLineRunner {
 
             System.out.print("Счет гостей (голы/очки): ");
             match.setAwayScore(Integer.parseInt(scanner.nextLine()));
-
-            // Сохраняем матч через сервис (тот же метод, что использует контроллер)
+            
             matchService.saveMatch(match);
             System.out.println("🎉 Матч успешно сохранен в PostgreSQL!");
 

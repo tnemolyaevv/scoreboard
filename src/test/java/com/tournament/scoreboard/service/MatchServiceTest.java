@@ -31,7 +31,6 @@ public class MatchServiceTest {
 
     @Test
     void testGetTournamentTable_CalculatesPointsCorrectly() {
-        // Given - готовим тестовые данные (один выиграл, один проиграл, одна ничья)
         LocalDate targetDate = LocalDate.of(2026, 6, 19);
         
         Match match1 = new Match();
@@ -48,14 +47,11 @@ public class MatchServiceTest {
         match2.setAwayScore(10); // Ничья
         match2.setMatchDate(targetDate);
 
-        // Обучаем мок репозитория возвращать этот список матчей
         when(matchRepository.findByMatchDateLessThanEqual(targetDate))
                 .thenReturn(Arrays.asList(match1, match2));
 
-        // When - вызываем метод подсчета таблицы
         List<TeamStats> table = matchService.getTournamentTable(targetDate);
 
-        // Then - проверяем, что очки и места распределились верно
         assertEquals(3, table.size(), "В таблице должно быть 3 команды");
 
         // Первое место — NaVi (1 игра, 3 очка)
@@ -72,5 +68,44 @@ public class MatchServiceTest {
         assertEquals("Cloud9", table.get(2).getTeamName());
         assertEquals(1, table.get(2).getGamesPlayed());
         assertEquals(1, table.get(2).getPoints());
+    }
+
+    @Test
+    void testSaveMatch_NegativeScore_ThrowsIllegalArgumentException() {
+        // Некорректный матч
+        Match invalidMatch = new Match();
+        invalidMatch.setHomeTeam("NaVi");
+        invalidMatch.setAwayTeam("Virtus.pro");
+        invalidMatch.setHomeScore(-5); 
+        invalidMatch.setAwayScore(3);
+        invalidMatch.setSeason("2025/2026");
+        invalidMatch.setMatchDate(LocalDate.now());
+
+        IllegalArgumentException exception = org.junit.jupiter.api.Assertions.assertThrows(
+            IllegalArgumentException.class, 
+            () -> matchService.saveMatch(invalidMatch),
+            "Сервис должен был выбросить ошибку из-за отрицательного счета!"
+        );
+
+        assertEquals("Счет команды хозяев не может быть отрицательным.", exception.getMessage());
+    }
+    
+    @Test
+    void testSaveMatch_SameTeams_ThrowsIllegalArgumentException() {
+        // Команда пытается сыграть сама с собой
+        Match invalidMatch = new Match();
+        invalidMatch.setHomeTeam("NaVi");
+        invalidMatch.setAwayTeam("  navi  ");
+        invalidMatch.setHomeScore(2);
+        invalidMatch.setAwayScore(1);
+        invalidMatch.setSeason("2025/2026");
+        invalidMatch.setMatchDate(LocalDate.now());
+        
+        IllegalArgumentException exception = org.junit.jupiter.api.Assertions.assertThrows(
+            IllegalArgumentException.class, 
+            () -> matchService.saveMatch(invalidMatch)
+        );
+
+        assertEquals("Команда не может играть сама с собой.", exception.getMessage());
     }
 }
