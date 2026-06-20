@@ -1,0 +1,21 @@
+spring:
+  application:
+    name: scoreboard
+
+  # Настройки базы данных PostgreSQL
+  datasource:
+    url: jdbc:postgresql://localhost:5432/tournament_db
+    username: postgres
+    password: Lolkek2280!
+    driverClassName: org.postgresql.Driver
+    
+  # Настройки JPA (Hibernate)
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: validate # Структуру базы всё так же проверяет и строит Liquibase
+    show-sql: true # Будем видеть SQL-запросы в консоли
+
+  # Настройки Liquibase (остаются прежними)
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml

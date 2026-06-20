@@ -1,0 +1,45 @@
+databaseChangeLog:
+  - changeSet:
+      id: 1
+      author: timofey
+      changes:
+        - createTable:
+            tableName: matches
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: season
+                  type: varchar(50)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: match_date
+                  type: date
+                  constraints:
+                    nullable: false
+              - column:
+                  name: home_team
+                  type: varchar(100)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: away_team
+                  type: varchar(100)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: home_score
+                  type: int
+                  constraints:
+                    nullable: false
+              - column:
+                  name: away_score
+                  type: int
+                  constraints:
+                    nullable: false
